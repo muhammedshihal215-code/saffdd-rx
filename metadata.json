@@ -1,0 +1,8 @@
+{
+  "name": "non human",
+  "description": "The Dark Empire — Personal portfolio of SECRET AGENT from Amminikkad. Silent Moves. Big Dreams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
