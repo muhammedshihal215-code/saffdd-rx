@@ -139,23 +139,31 @@
   },
   "analytics": {
     "visitorIds": [
-      "b14198be-bc3b-4a89-9bde-e1684762def0"
+      "b14198be-bc3b-4a89-9bde-e1684762def0",
+      "7583617e-204c-48bf-92d3-1d8442c9845c"
     ],
     "sessions": {
       "89078e54-38c6-47e9-baf1-742a06cc2f46": {
         "visitorId": "b14198be-bc3b-4a89-9bde-e1684762def0",
         "device": "desktop",
         "lastSeen": 1796893209765
+      },
+      "f0b8d8e3-6f44-4d5c-ae7e-b5ceb5b68798": {
+        "visitorId": "7583617e-204c-48bf-92d3-1d8442c9845c",
+        "device": "desktop",
+        "lastSeen": 1796978495767
       }
     },
-    "totalPageViews": 11,
+    "totalPageViews": 19,
     "pageCounts": {
-      "/": 2,
-      "/#about": 2,
-      "/#interests": 2,
-      "/#anime-world": 2,
-      "/#gallery": 2,
-      "/#contact": 1
+      "/": 3,
+      "/#about": 3,
+      "/#interests": 3,
+      "/#anime-world": 3,
+      "/#gallery": 3,
+      "/#contact": 2,
+      "/#ai-chat": 1,
+      "/admin": 1
     },
     "dailyCounts": {
       "2026-12-10": {
@@ -163,9 +171,22 @@
           "b14198be-bc3b-4a89-9bde-e1684762def0"
         ],
         "pageViews": 11
+      },
+      "2026-12-11": {
+        "visitors": [
+          "7583617e-204c-48bf-92d3-1d8442c9845c"
+        ],
+        "pageViews": 8
       }
     },
     "recentActivity": [
+      {
+        "id": "5e30246d-bf09-4685-9aef-3583856271ec",
+        "timestamp": "2026-12-11T08:40:30.584Z",
+        "type": "visit",
+        "message": "Visitor viewed /",
+        "device": "Desktop"
+      },
       {
         "id": "7ca7a34e-e192-4800-a547-4d066a67f78d",
         "timestamp": "2026-12-10T08:59:41.218Z",

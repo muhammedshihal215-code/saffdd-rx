@@ -5,6 +5,7 @@ import {
   Check,
   ExternalLink,
   Eye,
+  EyeOff,
   Film,
   Image as ImageIcon,
   KeyRound,
@@ -106,6 +107,7 @@ export function AdminPortal({
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
   const [changingPassword, setChangingPassword] = useState(false);
 
   const fetchAnalytics = useCallback(async () => {
@@ -204,7 +206,7 @@ export function AdminPortal({
           confirmPassword,
         }),
       });
-      if (res.status === 401 && !currentPassword) {
+      if (res.status === 401) {
         onLogout();
         return;
       }
@@ -1368,39 +1370,74 @@ export function AdminPortal({
 
           {/* 7. SECURITY & PASSWORD MANAGEMENT */}
           {activeTab === 'security' && (
-            <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-[#0A0B0E] p-6 sm:p-8">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#14080C] text-[var(--empire-accent-light)]">
-                  <ShieldCheck className="h-5 w-5" />
+            <div className="mx-auto max-w-2xl rounded-xl border border-white/10 bg-[#0A0B0E] p-6 sm:p-8">
+              <div className="flex items-center justify-between gap-4 border-b border-white/10 pb-5">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-red-500/30 bg-[#14080C] text-[var(--empire-accent-light)]">
+                    <ShieldCheck className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-xl font-semibold text-white">
+                      Security &amp; Password
+                    </h2>
+                    <p className="font-mono text-[11px] text-slate-400">
+                      SIGNED IN AS <span className="text-white font-medium">{username}</span>
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="font-display text-xl font-semibold text-white">
-                    Security & Password
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Signed in as <span className="text-white font-medium">{username}</span>
-                  </p>
-                </div>
+                {authMode !== 'env' && (
+                  <button
+                    type="button"
+                    onClick={() => setShowPasswords((prev) => !prev)}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-white/10 bg-[#050507] px-3 py-1.5 font-mono text-[11px] text-slate-300 transition-colors hover:border-white/25 hover:text-white cursor-pointer"
+                  >
+                    {showPasswords ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                    <span>{showPasswords ? 'Hide' : 'Show'}</span>
+                  </button>
+                )}
               </div>
 
               {authMode === 'env' ? (
-                <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-950/20 p-5 text-xs leading-relaxed text-amber-200">
-                  Admin authentication is currently controlled by the{' '}
-                  <code className="font-mono text-white">ADMIN_PASSWORD</code> environment secret.
-                  To rotate your password, update that secret in <strong>Settings &gt; Secrets</strong>.
+                <div className="mt-6 flex flex-col gap-4 rounded-xl border border-amber-500/35 bg-amber-950/20 p-5 text-xs leading-relaxed text-amber-100">
+                  <p className="font-semibold text-amber-200">
+                    Password Managed by Environment Secret
+                  </p>
+                  <p className="text-slate-300">
+                    Your admin login is currently locked to the{' '}
+                    <code className="rounded bg-black/50 px-1.5 py-0.5 font-mono text-white">
+                      ADMIN_PASSWORD
+                    </code>{' '}
+                    environment secret, which always takes precedence over local credentials.
+                  </p>
+                  <ol className="list-decimal space-y-1.5 pl-4 text-slate-300">
+                    <li>
+                      Open <strong>Settings &gt; Secrets</strong> (or <strong>Environment Variables</strong> in Vercel).
+                    </li>
+                    <li>
+                      Update the value of{' '}
+                      <code className="font-mono text-white">ADMIN_PASSWORD</code> (and optionally{' '}
+                      <code className="font-mono text-white">ADMIN_USERNAME</code>).
+                    </li>
+                    <li>
+                      Restart or redeploy the app, then sign in with your new password.
+                    </li>
+                  </ol>
+                  <p className="text-[11px] text-slate-400">
+                    Tip: If you remove <code className="font-mono text-slate-200">ADMIN_PASSWORD</code> from Secrets, this panel will automatically unlock direct in-app password updates.
+                  </p>
                 </div>
               ) : (
                 <form onSubmit={handleChangePassword} className="mt-6 flex flex-col gap-4">
                   <div>
                     <label
                       htmlFor="sec-current-pw"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-slate-300 mb-1.5"
                     >
                       Current Password
                     </label>
                     <input
                       id="sec-current-pw"
-                      type="password"
+                      type={showPasswords ? 'text' : 'password'}
                       required
                       autoComplete="current-password"
                       value={currentPassword}
@@ -1413,13 +1450,13 @@ export function AdminPortal({
                   <div>
                     <label
                       htmlFor="sec-new-pw"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-slate-300 mb-1.5"
                     >
                       New Password
                     </label>
                     <input
                       id="sec-new-pw"
-                      type="password"
+                      type={showPasswords ? 'text' : 'password'}
                       required
                       minLength={8}
                       autoComplete="new-password"
@@ -1433,13 +1470,13 @@ export function AdminPortal({
                   <div>
                     <label
                       htmlFor="sec-confirm-pw"
-                      className="block text-xs font-medium text-slate-300 mb-1.5"
+                      className="block font-mono text-[11px] uppercase tracking-wider text-slate-300 mb-1.5"
                     >
                       Confirm New Password
                     </label>
                     <input
                       id="sec-confirm-pw"
-                      type="password"
+                      type={showPasswords ? 'text' : 'password'}
                       required
                       minLength={8}
                       autoComplete="new-password"
@@ -1450,11 +1487,27 @@ export function AdminPortal({
                     />
                   </div>
 
+                  <div className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-[11px] text-slate-400">
+                    <span className={newPassword.length >= 8 ? 'text-emerald-400' : ''}>
+                      {newPassword.length >= 8 ? '✓' : '·'} 8+ characters
+                    </span>
+                    <span
+                      className={
+                        newPassword && confirmPassword && newPassword === confirmPassword
+                          ? 'text-emerald-400'
+                          : ''
+                      }
+                    >
+                      {newPassword && confirmPassword && newPassword === confirmPassword ? '✓' : '·'}{' '}
+                      Passwords match
+                    </span>
+                  </div>
+
                   <button
                     type="submit"
                     disabled={changingPassword}
                     style={{ backgroundColor: 'var(--empire-accent)' }}
-                    className="mt-2 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition-all hover:brightness-115 disabled:opacity-50 cursor-pointer"
+                    className="mt-2 inline-flex min-h-[44px] w-fit items-center gap-2 rounded-lg px-5 py-2.5 font-mono text-xs uppercase tracking-wider font-semibold text-white transition-all hover:brightness-115 disabled:opacity-50 cursor-pointer"
                   >
                     <KeyRound className="h-4 w-4" />
                     <span>{changingPassword ? 'Updating...' : 'Update Password'}</span>

@@ -20,6 +20,7 @@ export function AdminLogin({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showRecovery, setShowRecovery] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -208,6 +209,44 @@ export function AdminLogin({
             </span>
           </button>
         </form>
+
+        {!isSetup && (
+          <div className="mt-5 border-t border-white/10 pt-4">
+            <button
+              type="button"
+              onClick={() => setShowRecovery((prev) => !prev)}
+              className="font-mono text-[11px] text-slate-400 transition-colors hover:text-[var(--empire-accent-light)] cursor-pointer"
+            >
+              {showRecovery ? 'Hide recovery steps' : 'Forgot username or password?'}
+            </button>
+
+            {showRecovery && (
+              <div className="mt-3 rounded-lg border border-white/10 bg-[#050507] p-4 text-xs leading-relaxed text-slate-300 space-y-2">
+                {authStatus.mode === 'env' ? (
+                  <>
+                    <p>
+                      Open <strong>Settings &gt; Secrets</strong> (or <strong>Environment Variables</strong> on Vercel) and set a new{' '}
+                      <code className="font-mono text-white">ADMIN_USERNAME</code> and{' '}
+                      <code className="font-mono text-white">ADMIN_PASSWORD</code>, then reload the app.
+                    </p>
+                    <p className="text-[11px] text-slate-400">
+                      If you only set a password without a username, the default username is{' '}
+                      <code className="font-mono text-slate-200">admin</code>. Removing{' '}
+                      <code className="font-mono text-slate-200">ADMIN_PASSWORD</code> re-enables the in-app setup form.
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    To reset a forgotten local admin login, add a new{' '}
+                    <code className="font-mono text-white">ADMIN_USERNAME</code> and{' '}
+                    <code className="font-mono text-white">ADMIN_PASSWORD</code> in{' '}
+                    <strong>Settings &gt; Secrets</strong> (which immediately overrides local credentials).
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </motion.div>
     </div>
   );

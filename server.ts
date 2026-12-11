@@ -712,9 +712,9 @@ app.post('/api/auth/setup', (req: Request, res: Response) => {
   const username = typeof body.username === 'string' ? body.username.trim() : '';
   const password = typeof body.password === 'string' ? body.password : '';
 
-  if (!/^[a-zA-Z0-9._-]{3,32}$/.test(username)) {
+  if (!/^[a-zA-Z0-9._ -]{3,32}$/.test(username)) {
     res.status(400).json({
-      error: 'Username must be 3–32 characters (letters, numbers, dot, underscore, or hyphen).',
+      error: 'Username must be 3–32 characters (letters, numbers, spaces, dot, underscore, or hyphen).',
     });
     return;
   }
@@ -818,6 +818,12 @@ app.post('/api/auth/logout', requireAdmin, (req: AuthedRequest, res: Response) =
 
 // Protected Admin Password Change
 app.post('/api/admin/change-password', requireAdmin, (req: AuthedRequest, res: Response) => {
+  const ip = req.ip || 'unknown';
+  if (!checkRateLimit(ip)) {
+    res.status(429).json({ error: 'Too many password attempts. Please wait 15 minutes.' });
+    return;
+  }
+
   const mode = getAuthMode();
   if (mode === 'env') {
     res.status(400).json({
@@ -869,7 +875,7 @@ app.post('/api/admin/change-password', requireAdmin, (req: AuthedRequest, res: R
   );
 
   if (!validCurrent) {
-    res.status(401).json({ error: 'Current password is incorrect.' });
+    res.status(403).json({ error: 'Current password is incorrect.' });
     return;
   }
 
